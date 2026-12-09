@@ -4,6 +4,7 @@
     python -m egegen.cli --all -o весь_банк.pdf
 """
 import argparse
+import sys
 
 from .pdf import build_pdf
 from .selector import select
@@ -11,6 +12,10 @@ from .tasks import all_banks
 
 
 def main():
+    # консоль Windows по умолчанию не в UTF-8 — без этого print с кириллицей падает
+    for stream in (sys.stdout, sys.stderr):
+        if stream and hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description="Генератор вариантов ЕГЭ")
     ap.add_argument("counts", nargs="*", help="номер:количество, например 1:5 3:6")
     ap.add_argument("-o", "--out", default="variant.pdf")
