@@ -52,8 +52,18 @@ def _register_fonts():
     _fonts_ready = True
 
 
+def _prettify(tex):
+    """Типографские правки: полноразмерные дроби, отступы у sin/cos, градусы."""
+    tex = re.sub(r"\\frac(?=\{)", r"\\dfrac", tex)
+    tex = re.sub(r"(\d)\\(sin|cos)", r"\1\\,\\\2", tex)
+    tex = re.sub(r"\\(sin|cos)(\^2)? ", r"\\\1\2\\,", tex)
+    tex = tex.replace(r"^\circ", r"^{\circ}")
+    return tex
+
+
 def _math_img(tex):
     """Формула -> тег <img> для Paragraph (картинки кешируются на диске)."""
+    tex = _prettify(tex)
     os.makedirs(_CACHE, exist_ok=True)
     h = hashlib.md5(tex.encode("utf-8")).hexdigest()
     path = os.path.join(_CACHE, h + ".png")
@@ -113,7 +123,8 @@ def build_pdf(path, tasks, title="Тренировочный вариант", wi
                             leading=12, spaceAfter=10)
     st_head = ParagraphStyle("h", fontName="Serif-Bold", fontSize=FONT_SIZE, leading=15,
                              spaceBefore=8, spaceAfter=3)
-    st_body = ParagraphStyle("b", fontName="Serif", fontSize=FONT_SIZE, leading=FONT_SIZE * 1.75)
+    st_body = ParagraphStyle("b", fontName="Serif", fontSize=FONT_SIZE, leading=FONT_SIZE * 1.75,
+                             autoLeading="max")
     st_ans = ParagraphStyle("a", fontName="Serif", fontSize=FONT_SIZE, leading=16, spaceBefore=4)
 
     doc = SimpleDocTemplate(path, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm,
